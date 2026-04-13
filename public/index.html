@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="sw">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>JAMPAN AI | Pairing</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #020d18;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        /* Animated Background */
+        .area {
+            background: linear-gradient(to left, #051937, #004d7a);
+            width: 100%; height: 100vh; position: absolute; z-index: -1;
+        }
+
+        .glass-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 40px;
+            border-radius: 25px;
+            width: 380px;
+            text-align: center;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            color: #00ffcc;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        p { font-size: 0.8rem; opacity: 0.7; margin-bottom: 30px; }
+
+        .input-container {
+            position: relative;
+            margin-bottom: 25px;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            font-size: 1rem;
+            text-align: center;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border: 1px solid #00ffcc; background: rgba(255, 255, 255, 0.15); }
+
+        button {
+            width: 100%;
+            padding: 15px;
+            border-radius: 12px;
+            border: none;
+            background: #00ffcc;
+            color: #020d18;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.4s;
+            box-shadow: 0 5px 15px rgba(0, 255, 204, 0.3);
+        }
+
+        button:hover {
+            background: #00cca3;
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 255, 204, 0.5);
+        }
+
+        #result-box {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        #pair-code {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2rem;
+            color: #00ffcc;
+            background: rgba(0, 255, 204, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px dashed #00ffcc;
+            display: block;
+            margin-top: 10px;
+            letter-spacing: 5px;
+        }
+
+        .loader {
+            display: none;
+            margin: 15px auto;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top: 3px solid #00ffcc;
+            width: 30px; height: 30px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+
+    <div class="area"></div>
+
+    <div class="glass-box">
+        <i class="fa-brands fa-whatsapp" style="font-size: 3rem; color: #00ffcc; margin-bottom: 15px;"></i>
+        <h1>HASHEEM TZ BOT</h1>
+        <p>Weka namba yako (ikiwemo 255) kupata Pairing Code.</p>
+
+        <div class="input-container">
+            <input type="number" id="phoneNumber" placeholder="Mfano: 2557XXXXXXXX">
+        </div>
+
+        <button onclick="getPairCode()" id="submitBtn">Tengeneza Kodi</button>
+
+        <div class="loader" id="loader"></div>
+
+        <div id="result-box">
+            <span style="font-size: 0.8rem; opacity: 0.8;">Kodi Yako Ni:</span>
+            <div id="pair-code"></div>
+            <p style="margin-top: 15px; color: #ffcc00;">Nenda WhatsApp > Linked Devices > Link with Phone Number na uandike kodi hiyo.</p>
+        </div>
+    </div>
+
+    <script>
+        async function getPairCode() {
+            const num = document.getElementById('phoneNumber').value;
+            const btn = document.getElementById('submitBtn');
+            const loader = document.getElementById('loader');
+            const resultBox = document.getElementById('result-box');
+            const codeDisplay = document.getElementById('pair-code');
+
+            if (!num || num.length < 10) {
+                alert("Tafadhali weka namba sahihi!");
+                return;
+            }
+
+            btn.style.display = "none";
+            loader.style.display = "block";
+            resultBox.style.display = "none";
+
+            try {
+                // Inatumia API tuliyoiandika kwenye index.js
+                const response = await fetch(`${window.location.origin}/get-code?number=${num}`);
+                const data = await response.json();
+
+                loader.style.display = "none";
+                if (data.code) {
+                    codeDisplay.innerText = data.code;
+                    resultBox.style.display = "block";
+                } else {
+                    btn.style.display = "block";
+                    alert("Imeshindikana! Hakikisha bot imewashwa server.");
+                }
+            } catch (err) {
+                loader.style.display = "none";
+                btn.style.display = "block";
+                alert("Kuna tatizo la muunganisho.");
+            }
+        }
+    </script>
+</body>
+</html>
